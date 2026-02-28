@@ -20,7 +20,21 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await dbContext.Database.MigrateAsync();
+    var provider = Environment.GetEnvironmentVariable("DB_PROVIDER")
+        ?? builder.Configuration["DatabaseProvider"]
+        ?? "Sqlite";
+
+    if (provider.Equals("Postgres", StringComparison.OrdinalIgnoreCase) ||
+        provider.Equals("PostgreSQL", StringComparison.OrdinalIgnoreCase))
+    {
+        // EnsureCreated avoids provider-migration mismatch when the existing migration set was generated for SQLite.
+        await dbContext.Database.EnsureCreatedAsync();
+    }
+    else
+    {
+        await dbContext.Database.MigrateAsync();
+    }
+
     await DbSeeder.SeedAsync(dbContext);
 }
 

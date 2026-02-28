@@ -118,6 +118,11 @@ USE_HTTPS_REDIRECTION=false
    - `POST /OlvideMiClave`
    - `GET /api/Sales` con token JWT
 
+### Nota técnica para PostgreSQL en Railway
+
+- El contenedor instala `libgssapi-krb5-2` para evitar errores de carga de librería en Npgsql.
+- Con `DB_PROVIDER=Postgres`, la app usa `EnsureCreated()` al inicio para evitar conflicto entre migraciones generadas para SQLite y el runtime PostgreSQL.
+
 ## Pruebas
 
 ```bash

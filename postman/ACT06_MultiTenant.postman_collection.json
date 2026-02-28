@@ -1,0 +1,276 @@
+{
+  "info": {
+    "_postman_id": "4dc3b38e-e863-4fcc-8f39-bf160e0a8be2",
+    "name": "ACT06 MultiTenant API",
+    "description": "Coleccion para probar Login, CambioDeClave, OlvideMiClave y aislamiento multi-tenant en /api/Sales.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login adminA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('tokenA', json.token.token);",
+                  "pm.collectionVariables.set('tenantA', String((json.tenants && json.tenants[0] && json.tenants[0].tenantId) || ''));",
+                  "pm.test('Token adminA guardado', function () {",
+                  "    pm.expect(pm.collectionVariables.get('tokenA')).to.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usernameA}}\",\n  \"password\": \"{{passwordA}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login adminB",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('tokenB', json.token.token);",
+                  "pm.collectionVariables.set('tenantB', String((json.tenants && json.tenants[0] && json.tenants[0].tenantId) || ''));",
+                  "pm.test('Token adminB guardado', function () {",
+                  "    pm.expect(pm.collectionVariables.get('tokenB')).to.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usernameB}}\",\n  \"password\": \"{{passwordB}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/Login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "OlvideMiClave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usernameOrEmail\": \"{{forgotUser}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/OlvideMiClave",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "OlvideMiClave"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CambioDeClave (adminA)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{currentPassword}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/CambioDeClave",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "CambioDeClave"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales (MultiTenant)",
+      "item": [
+        {
+          "name": "Get Sales Tenant A",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Sales"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Sales Tenant B",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Sales"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5098"
+    },
+    {
+      "key": "usernameA",
+      "value": "adminA"
+    },
+    {
+      "key": "passwordA",
+      "value": "AdminA123!"
+    },
+    {
+      "key": "usernameB",
+      "value": "adminB"
+    },
+    {
+      "key": "passwordB",
+      "value": "AdminB123!"
+    },
+    {
+      "key": "forgotUser",
+      "value": "adminA"
+    },
+    {
+      "key": "currentPassword",
+      "value": "AdminA123!"
+    },
+    {
+      "key": "newPassword",
+      "value": "AdminA123!x"
+    },
+    {
+      "key": "tokenA",
+      "value": ""
+    },
+    {
+      "key": "tokenB",
+      "value": ""
+    },
+    {
+      "key": "tenantA",
+      "value": ""
+    },
+    {
+      "key": "tenantB",
+      "value": ""
+    }
+  ]
+}

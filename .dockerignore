@@ -1,0 +1,11 @@
+.git
+.gitignore
+.DS_Store
+postman/
+
+**/bin/
+**/obj/
+
+Solution/Api/act06.db
+Solution/Api/act06.db-shm
+Solution/Api/act06.db-wal

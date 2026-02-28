@@ -7,7 +7,8 @@ Este proyecto implementa:
 - Logging con Serilog.
 - Soporte doble de base de datos:
   - **SQLite local** (ideal para Mac sin SQL Server local).
-  - **SQL Server en Railway** por variables de entorno.
+  - **PostgreSQL en Railway** (nativo en Railway).
+  - **SQL Server** (si te lo exigen, usando proveedor externo y cadena de conexión).
 
 ## Estructura
 
@@ -70,12 +71,12 @@ La app aplica migraciones automáticamente y si la BD está vacía inserta datos
 - `POST /OlvideMiClave`
 - `GET /api/Sales` (requiere JWT, demuestra filtro multi-tenant)
 
-## Variables de entorno para Railway (SQL Server)
+## Variables de entorno para Railway (PostgreSQL recomendado)
 
 Configura estas variables:
 
-- `DB_PROVIDER=SqlServer`
-- `ConnectionStrings_DefaultConnection=<connection-string-sqlserver>`
+- `DB_PROVIDER=Postgres`
+- `DATABASE_URL=<lo genera Railway al agregar PostgreSQL>`
 - `JWT_Key=<llave-larga-y-segura>`
 - `JWT_Issuer=ACT06.Api`
 - `JWT_Audience=ACT06.Client`
@@ -87,19 +88,20 @@ Configura estas variables:
 
 Notas:
 - En local puedes seguir con SQLite usando `DatabaseProvider=Sqlite` en `Api/appsettings.json`.
-- Para Railway, cambia a SQL Server por variable de entorno sin tocar código.
+- Para Railway, usa PostgreSQL sin tocar código adicional.
+- Si tu docente exige SQL Server estrictamente, usa `DB_PROVIDER=SqlServer` con una cadena externa en `ConnectionStrings_DefaultConnection`.
 
 ## Deploy en Railway (Producción)
 
 1. Sube este proyecto a GitHub.
 2. En Railway, crea proyecto nuevo y selecciona `Deploy from GitHub repo`.
 3. Railway detectará `Dockerfile` y construirá la API.
-4. En Railway agrega un servicio SQL Server (plugin o servicio externo) y copia la cadena de conexión.
+4. En Railway agrega un servicio **PostgreSQL** y copia/conecta `DATABASE_URL` al servicio API.
 5. En Variables del servicio API, define:
 
 ```text
-DB_PROVIDER=SqlServer
-ConnectionStrings_DefaultConnection=<connection-string-sqlserver>
+DB_PROVIDER=Postgres
+DATABASE_URL={{Postgres.DATABASE_URL}}
 JWT_Key=<llave-larga-segura>
 JWT_Issuer=ACT06.Api
 JWT_Audience=ACT06.Client
